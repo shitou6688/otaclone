@@ -92,8 +92,8 @@ enum AssetInstaller {
         let unzip = RootHelper.run("/usr/bin/unzip", ["-o", zip.path, "-d", dest])
         logs.append((unzip.ok ? "✓" : "✗") + " 解压 (exit \(unzip.exitCode))")
         log(logs.last!)
-        if !unzip.ok && !unzip.stderr.isEmpty {
-            log("  stderr: \(unzip.stderr.prefix(200))")
+        if !unzip.ok && !unzip.output.isEmpty {
+            log("  输出: \(unzip.output.prefix(200))")
         }
 
         // 3. 修正权限
