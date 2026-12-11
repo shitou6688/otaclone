@@ -1,0 +1,53 @@
+name: OTAClone
+options:
+  bundleIdPrefix: com.shitou
+  deploymentTarget:
+    iOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "14.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    ENABLE_BITCODE: "NO"
+    ONLY_ACTIVE_ARCH: "NO"
+
+targets:
+  OTAClone:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Sources
+      - path: Resources
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: OTA助手
+        CFBundleExecutable: OTAClone
+        CFBundleIdentifier: com.shitou.otaclone
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        MinimumOSVersion: "14.0"
+        LSRequiresIPhoneOS: true
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: 用于在本地提供描述文件安装服务
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIDeviceFamily: [1, 2]
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shitou.otaclone
+        INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: entitlements.plist
+        SWIFT_VERSION: "5.0"

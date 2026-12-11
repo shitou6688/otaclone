@@ -1,0 +1,73 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project OTAClone.xcodeproj \
+            -scheme OTAClone \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ./build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ARCHS=arm64 \
+            IPHONEOS_DEPLOYMENT_TARGET=14.0 \
+            build
+
+      - name: Locate app bundle
+        run: |
+          APP=$(find ./build -name "OTAClone.app" -type d -maxdepth 6 | head -1)
+          echo "APP_PATH=$APP"
+          test -n "$APP"
+          echo "APP_PATH=$APP" >> $GITHUB_ENV
+
+      - name: Verify embedded resources
+        run: |
+          ls -la "$APP_PATH"
+          echo "--- Resources ---"
+          find "$APP_PATH" -name "*.mobileconfig" -o -name "mobileasset.plist" | while read f; do
+            echo "  $(basename $f)  $(stat -f%z "$f") bytes"
+          done
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          if ! command -v ldid >/dev/null 2>&1; then
+            brew install ldid || true
+          fi
+          ldid -Sentitlements.plist "Payload/OTAClone.app/OTAClone" || true
+          zip -r OTAClone.ipa Payload
+          unzip -l OTAClone.ipa | head -30
+          ls -lh OTAClone.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OTAClone-IPA
+          path: OTAClone.ipa
+          if-no-files-found: error
